@@ -11,7 +11,6 @@ namespace ABC.API.Dtos
         [Required, StringLength(50)]
         public string Sku { get; set; } = "";
 
-        [Range(0, 100000)]
         public decimal Price { get; set; }
 
         [Required]

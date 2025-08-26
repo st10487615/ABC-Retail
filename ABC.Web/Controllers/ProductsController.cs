@@ -19,6 +19,8 @@ namespace ABC.Web.Controllers
         private HttpClient Api() => _httpClientFactory.CreateClient("Api");
 
         // List all products (from Table Storage via API)
+
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var items = await Api().GetFromJsonAsync<List<ProductDto>>("api/products");

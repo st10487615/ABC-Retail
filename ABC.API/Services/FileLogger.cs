@@ -15,41 +15,24 @@ namespace ABC.API.Services
         }
 
         /// <summary>
-        /// Append a line to a log file in Azure File Share.
-        /// If the file doesn’t exist, it will be created.
+        /// Create a new log file with the given content.
+        /// Each call generates a new file.
         /// </summary>
-        public async Task AppendLogAsync(string fileName, string line)
+        public async Task CreateNewLogAsync(string content)
         {
             var dir = _share.GetRootDirectoryClient();
+
+            // Generate unique file name using timestamp
+            var timestamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmssfff");
+            var fileName = $"Log_{timestamp}.txt";
+
             var file = dir.GetFileClient(fileName);
+            var bytes = System.Text.Encoding.UTF8.GetBytes(content + Environment.NewLine);
 
-            var appendBytes = System.Text.Encoding.UTF8.GetBytes(line + Environment.NewLine);
+            await file.CreateAsync(bytes.Length);
 
-            if (!await file.ExistsAsync())
-            {
-                // first time → create file and write the content
-                await file.CreateAsync(appendBytes.Length);
-                using var msFirst = new MemoryStream(appendBytes);
-                await file.UploadRangeAsync(new HttpRange(0, appendBytes.Length), msFirst);
-                return;
-            }
-
-            // file exists → download existing content
-            var props = await file.GetPropertiesAsync();
-            long oldSize = props.Value.ContentLength;
-            long newSize = oldSize + appendBytes.Length;
-
-            var download = await file.DownloadAsync();
-            using var existing = new MemoryStream();
-            await download.Value.Content.CopyToAsync(existing);
-
-            // append the new line in memory
-            existing.Write(appendBytes, 0, appendBytes.Length);
-            existing.Position = 0;
-
-            // recreate file with new size
-            await file.CreateAsync(newSize);
-            await file.UploadRangeAsync(new HttpRange(0, newSize), existing);
+            using var ms = new MemoryStream(bytes);
+            await file.UploadRangeAsync(new HttpRange(0, bytes.Length), ms);
         }
 
         /// <summary>

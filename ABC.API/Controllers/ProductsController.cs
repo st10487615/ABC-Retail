@@ -25,7 +25,7 @@ namespace ABC.API.Controllers
             QueueClient queueClient,
             FileLogger fileLogger,
             IConfiguration config,
-            ProductRepository repo)   // ✅ inject repository
+            ProductRepository repo)
         {
             _tableClient = tableServiceClient.GetTableClient("Products");
             _tableClient.CreateIfNotExists();
@@ -38,7 +38,7 @@ namespace ABC.API.Controllers
             _repo = repo;
         }
 
-        [HttpGet]   // ✅ now properly mapped
+        [HttpGet]
         public async Task<IActionResult> GetAll()
         {
             var products = await _repo.GetAllAsync();
@@ -95,7 +95,9 @@ namespace ABC.API.Controllers
 
             await _tableClient.AddEntityAsync(product);
             await _queue.SendMessageAsync($"New product created: {product.Name}");
-            await _fileLogger.AppendLogAsync("ProductLog.txt", $"Product created: {product.Name}, Price: {product.Price}");
+
+            // ✅ Use new log method for one file per product
+            await _fileLogger.CreateNewLogAsync($"Product created: {product.Name}, Price: {product.Price}");
 
             return Ok(new { message = "Product created successfully" });
         }
