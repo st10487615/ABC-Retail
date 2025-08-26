@@ -1,0 +1,25 @@
+# Visual Studio cache
+.vs/
+*.vscode/
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Azure Publish settings
+*.pubxml
+*.publishproj
+
+# Other
+*.vsidx
+
+# Ignore secrets
+appsettings.json
+appsettings.*.json

@@ -1,0 +1,43 @@
+﻿@model List<ABC.Web.Models.ProductDto>
+@{
+    ViewData["Title"] = "Products";
+    var apiBase = (string)ViewBag.ApiBase!;
+}
+
+<h1>Products</h1>
+
+<p>
+    <a class="btn btn-primary" href="@Url.Action("Create")">Create Product</a>
+    <a class="btn btn-secondary" href="@Url.Action("Logs")">View Logs</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>RowKey</th>
+            <th>Name</th>
+            <th>SKU</th>
+            <th>Price</th>
+            <th>Image</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.RowKey</td>
+                <td>@p.Name</td>
+                <td>@p.Sku</td>
+                <td>@p.Price</td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(p.ImageBlobName))
+                    {
+                        <img src="@(apiBase)/api/products/image/@p.ImageBlobName"
+                             alt="product image"
+                             style="max-height:80px;max-width:120px;" />
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

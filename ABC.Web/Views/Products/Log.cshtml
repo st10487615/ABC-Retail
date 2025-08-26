@@ -1,0 +1,9 @@
+﻿@model ABC.Web.Controllers.ProductsController.LogContentDto
+@{
+    ViewData["Title"] = "Log file";
+}
+
+<h1>@Model.fileName</h1>
+<pre style="white-space:pre-wrap">@Model.content</pre>
+
+<p><a class="btn btn-secondary" href="@Url.Action("Logs")">Back to Logs</a></p>
